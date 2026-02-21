@@ -1,0 +1,1 @@
+add_subdirectory(WxDockUI EXCLUDE_FROM_ALL)

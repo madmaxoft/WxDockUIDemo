@@ -1,0 +1,3 @@
+[submodule "Lib/WxDockUI"]
+	path = Lib/WxDockUI
+	url = https://github.com/madmaxoft/WxDockUI.git
