@@ -15,7 +15,7 @@ add_subdirectory(Tests)
 
 
 # Add the demo executable:
-add_executable(WxDockUIDemo
+add_executable(WxDockUIDemo WIN32
 	Src/main.cpp
 )
 
