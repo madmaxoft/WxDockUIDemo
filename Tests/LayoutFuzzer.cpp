@@ -1,6 +1,6 @@
-#include <WxDockUI/WxDockUI.h>
-#include <WxDockUI/Internal/Layout.h>
-#include <WxDockUI/Internal/LayoutOps.h>
+#include <WxDockUI/DockSystem.hpp>
+#include <WxDockUI/Internal/Layout.hpp>
+#include <WxDockUI/Internal/LayoutOps.hpp>
 
 #include <random>
 #include <iostream>
@@ -118,22 +118,22 @@ int main(int argc, char ** argv)
 		{
 			case 0:
 			{
-				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Left);
+				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Left, 100);
 				break;
 			}
 			case 1:
 			{
-				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Right);
+				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Right, 100);
 				break;
 			}
 			case 2:
 			{
-				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Top);
+				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Top, 100);
 				break;
 			}
 			case 3:
 			{
-				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Bottom);
+				Ops::insertEdgePane(root, std::make_unique<PaneNode>(makePaneId(paneCounter++)), WxDockUI::DockPosition::Bottom, 100);
 				break;
 			}
 			case 4:

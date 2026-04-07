@@ -1,5 +1,5 @@
-#include <WxDockUI/Internal/LayoutOps.h>
-#include <WxDockUI/Enums.h>
+#include <WxDockUI/Internal/LayoutOps.hpp>
+#include <WxDockUI/Enums.hpp>
 #include <iostream>
 
 
@@ -140,7 +140,7 @@ namespace TestInsertEdgePane
 	void intoEmptyRoot()
 	{
 		RootNode root;
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("L"), WxDockUI::DockPosition::Left);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("L"), WxDockUI::DockPosition::Left, 100);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
 		CHECK(root.child() != nullptr);
@@ -160,7 +160,7 @@ namespace TestInsertEdgePane
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("C"));
 
 		// Insert left
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("L"), WxDockUI::DockPosition::Left);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("L"), WxDockUI::DockPosition::Left, 100);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
 		CHECK(root.child() != nullptr);
@@ -184,7 +184,7 @@ namespace TestInsertEdgePane
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("C"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("R"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("R"), WxDockUI::DockPosition::Right, 100);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
 		CHECK(root.child() != nullptr);
@@ -208,7 +208,7 @@ namespace TestInsertEdgePane
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("C"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("T"), WxDockUI::DockPosition::Top);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("T"), WxDockUI::DockPosition::Top, 100);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
 		CHECK(root.child() != nullptr);
@@ -232,7 +232,7 @@ namespace TestInsertEdgePane
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("C"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Bottom);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Bottom, 100);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
 		CHECK(root.child() != nullptr);
@@ -254,8 +254,8 @@ namespace TestInsertEdgePane
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("C1"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("L1"), WxDockUI::DockPosition::Left);
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("R1"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("L1"), WxDockUI::DockPosition::Left,  100);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("R1"), WxDockUI::DockPosition::Right, 100);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
 		CHECK(root.child() != nullptr);
@@ -303,8 +303,8 @@ namespace TestRemovePane
 	{
 		RootNode root;
 		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split->insertChild(std::make_unique<PaneNode>("A"), 1, 0);
-		split->insertChild(std::make_unique<PaneNode>("B"), 1, 1);
+		split->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
 		root.setChild(std::move(split));
 		auto removed = Ops::removePane(root, "A");
 
@@ -325,11 +325,11 @@ namespace TestRemovePane
 	{
 		RootNode root;
 		auto split1 = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split1->insertChild(std::make_unique<PaneNode>("A"), 1, 0);
-		split1->insertChild(std::make_unique<PaneNode>("B"), 1, 1);
+		split1->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split1->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
 		auto split2 = std::make_unique<SplitNode>(SplitOrientation::Vertical);
-		split2->insertChild(std::move(split1), 1, 0);
-		split2->insertChild(std::make_unique<PaneNode>("C"), 1, 1);
+		split2->insertChild(std::move(split1), 1, true, 0);
+		split2->insertChild(std::make_unique<PaneNode>("C"), 1, true, 1);
 		root.setChild(std::move(split2));
 		auto removed = Ops::removePane(root, "A");
 
@@ -393,8 +393,8 @@ void testMovePaneToTab()
 	auto rightTab = std::make_unique<TabNode>();
 	rightTab->insertPane(std::make_unique<PaneNode>("B"), 0);
 	TabNode * rightTabPtr = rightTab.get();
-	split->insertChild(std::move(leftTab), 1, 0);
-	split->insertChild(std::move(rightTab), 1, 1);
+	split->insertChild(std::move(leftTab),  1, true, 0);
+	split->insertChild(std::move(rightTab), 1, true, 1);
 	root.setChild(std::move(split));
 
 	bool isMoved = Ops::movePaneToTab(root, "A", *rightTabPtr, 1);
@@ -418,7 +418,7 @@ namespace TestMovePaneToNodeEdge
 		// Moving a pane to the left edge of the root's direct child
 		RootNode root;
 		root.setChild(std::make_unique<PaneNode>("Center"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Right, 100);
 
 		BaseNode * centerNode = root.child()->asSplitNode()->children()[0].mNode.get();
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *centerNode, WxDockUI::DockPosition::Left);
@@ -441,7 +441,7 @@ namespace TestMovePaneToNodeEdge
 	{
 		RootNode root;
 		root.setChild(std::make_unique<PaneNode>("Center"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Left);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Left, 100);
 
 		BaseNode * centerNode = root.child()->asSplitNode()->children()[1].mNode.get();
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *centerNode, WxDockUI::DockPosition::Right);
@@ -463,7 +463,7 @@ namespace TestMovePaneToNodeEdge
 	{
 		RootNode root;
 		root.setChild(std::make_unique<PaneNode>("Center"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Bottom);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Bottom, 100);
 
 		BaseNode * centerNode = root.child()->asSplitNode()->children()[0].mNode.get();
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *centerNode, WxDockUI::DockPosition::Top);
@@ -485,7 +485,7 @@ namespace TestMovePaneToNodeEdge
 	{
 		RootNode root;
 		root.setChild(std::make_unique<PaneNode>("Center"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Top);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Top, 100);
 
 		BaseNode * centerNode = root.child()->asSplitNode()->children()[1].mNode.get();
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *centerNode, WxDockUI::DockPosition::Bottom);
@@ -508,12 +508,12 @@ namespace TestMovePaneToNodeEdge
 		// Parent is already a horizontal split, insert before the target
 		RootNode root;
 		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split->insertChild(std::make_unique<PaneNode>("Left"), 1, 0);
-		split->insertChild(std::make_unique<PaneNode>("Target"), 1, 1);
-		split->insertChild(std::make_unique<PaneNode>("Right"), 1, 2);
+		split->insertChild(std::make_unique<PaneNode>("Left"),   1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("Target"), 1, true, 1);
+		split->insertChild(std::make_unique<PaneNode>("Right"),  1, true, 2);
 		BaseNode * targetNode = split->children()[1].mNode.get();
 		root.setChild(std::move(split));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Top);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Top, 100);
 
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *targetNode, WxDockUI::DockPosition::Left);
 
@@ -538,12 +538,12 @@ namespace TestMovePaneToNodeEdge
 		// Parent is already a horizontal split, insert after the target
 		RootNode root;
 		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split->insertChild(std::make_unique<PaneNode>("Left"), 1, 0);
-		split->insertChild(std::make_unique<PaneNode>("Target"), 1, 1);
-		split->insertChild(std::make_unique<PaneNode>("Right"), 1, 2);
+		split->insertChild(std::make_unique<PaneNode>("Left"),   1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("Target"), 1, true, 1);
+		split->insertChild(std::make_unique<PaneNode>("Right"),  1, true, 2);
 		BaseNode * targetNode = split->children()[1].mNode.get();
 		root.setChild(std::move(split));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Top);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Top, 100);
 
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *targetNode, WxDockUI::DockPosition::Right);
 
@@ -567,11 +567,11 @@ namespace TestMovePaneToNodeEdge
 		// Parent is a vertical split, but we want horizontal docking
 		RootNode root;
 		auto vertSplit = std::make_unique<SplitNode>(SplitOrientation::Vertical);
-		vertSplit->insertChild(std::make_unique<PaneNode>("Top"), 1, 0);
-		vertSplit->insertChild(std::make_unique<PaneNode>("Target"), 1, 1);
+		vertSplit->insertChild(std::make_unique<PaneNode>("Top"),    1, true, 0);
+		vertSplit->insertChild(std::make_unique<PaneNode>("Target"), 1, true, 1);
 		auto targetNode = vertSplit->children()[1].mNode.get();
 		root.setChild(std::move(vertSplit));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Bottom);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Bottom, 100);
 
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *targetNode, WxDockUI::DockPosition::Left);
 
@@ -603,7 +603,7 @@ namespace TestMovePaneToNodeEdge
 		tab->insertPane(std::make_unique<PaneNode>("TabPane2"), 1);
 		PaneNode * targetPane = tab->panes()[0].get();
 		root.setChild(std::move(tab));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("ToMove"), WxDockUI::DockPosition::Right, 100);
 
 		bool isMoved = Ops::movePaneToNodeEdge(root, "ToMove", *targetPane, WxDockUI::DockPosition::Left);
 
@@ -672,8 +672,8 @@ namespace TestWrapPaneInTab
 		RootNode root;
 
 		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split->insertChild(std::make_unique<PaneNode>("A"), 1, 0);
-		split->insertChild(std::make_unique<PaneNode>("B"), 1, 1);
+		split->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
 		root.setChild(std::move(split));
 
 		auto * tab = Ops::wrapPaneInTab(root, "A");
@@ -738,7 +738,7 @@ namespace TestMergePanesIntoTab
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("A"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Right, 100);
 
 		Ops::mergePanesIntoTab(root, "B", "A", 0);
 
@@ -759,7 +759,7 @@ namespace TestMergePanesIntoTab
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("A"));
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("B"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("C"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("C"), WxDockUI::DockPosition::Right, 100);
 
 		Ops::mergePanesIntoTab(root, "C", "A", 1);
 
@@ -778,7 +778,7 @@ namespace TestMergePanesIntoTab
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("A"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Right, 100);
 
 		Ops::mergePanesIntoTab(root, "B", "A", 1);
 
@@ -795,7 +795,7 @@ namespace TestMergePanesIntoTab
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("A"));
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("B"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("C"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("C"), WxDockUI::DockPosition::Right, 100);
 
 		Ops::mergePanesIntoTab(root, "C", "A", 1);
 		Ops::mergePanesIntoTab(root, "B", "A", 1);
@@ -815,7 +815,7 @@ namespace TestMergePanesIntoTab
 	{
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("A"));
-		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Right);
+		Ops::insertEdgePane(root, std::make_unique<PaneNode>("B"), WxDockUI::DockPosition::Right, 100);
 
 		Ops::mergePanesIntoTab(root, "B", "A", 1);
 
@@ -865,8 +865,8 @@ namespace TestMergeSameOrientationSplits
 	void noOp()
 	{
 		SplitNode root(SplitOrientation::Horizontal);
-		root.insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
-		root.insertChild(std::make_unique<PaneNode>("B"), 1.0f, 1);
+		root.insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		root.insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
 
 		Ops::mergeSameOrientationSplits(root);
 
@@ -881,11 +881,11 @@ namespace TestMergeSameOrientationSplits
 	void directChild()
 	{
 		SplitNode root(SplitOrientation::Horizontal);
-		root.insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
+		root.insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
 		auto childSplit = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		childSplit->insertChild(std::make_unique<PaneNode>("B"), 1.0f, 0);
-		childSplit->insertChild(std::make_unique<PaneNode>("C"), 1.0f, 1);
-		root.insertChild(std::move(childSplit), 1.0f, 1);
+		childSplit->insertChild(std::make_unique<PaneNode>("B"), 1, true, 0);
+		childSplit->insertChild(std::make_unique<PaneNode>("C"), 1, true, 1);
+		root.insertChild(std::move(childSplit), 1, true, 1);
 
 		Ops::mergeSameOrientationSplits(root);
 
@@ -903,8 +903,8 @@ namespace TestMergeSameOrientationSplits
 	{
 		SplitNode root(SplitOrientation::Horizontal);
 		auto childSplit = std::make_unique<SplitNode>(SplitOrientation::Vertical);
-		childSplit->insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
-		root.insertChild(std::move(childSplit), 1.0f, 0);
+		childSplit->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		root.insertChild(std::move(childSplit), 1, true, 0);
 
 		Ops::mergeSameOrientationSplits(root);
 
@@ -921,10 +921,10 @@ namespace TestMergeSameOrientationSplits
 		SplitNode root(SplitOrientation::Horizontal);
 		auto level1 = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
 		auto level2 = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		level2->insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
-		level2->insertChild(std::make_unique<PaneNode>("B"), 1.0f, 1);
-		level1->insertChild(std::move(level2), 1.0f, 0);
-		root.insertChild(std::move(level1), 1.0f, 0);
+		level2->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		level2->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
+		level1->insertChild(std::move(level2), 1, true, 0);
+		root.insertChild(std::move(level1), 1, true, 0);
 
 		Ops::mergeSameOrientationSplits(root);
 
@@ -941,8 +941,8 @@ namespace TestMergeSameOrientationSplits
 	{
 		SplitNode root(SplitOrientation::Horizontal);
 		auto childSplit = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		childSplit->insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
-		root.insertChild(std::move(childSplit), 1.0f, 0);
+		childSplit->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		root.insertChild(std::move(childSplit), 1, true, 0);
 
 		Ops::mergeSameOrientationSplits(root);
 
@@ -963,7 +963,7 @@ namespace TestCleanup
 	{
 		RootNode root;
 		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split->insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
+		split->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
 		root.setChild(std::move(split));
 
 		Ops::cleanup(root);
@@ -983,10 +983,10 @@ namespace TestCleanup
 		RootNode root;
 		auto outer = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
 		auto inner = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		inner->insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
-		inner->insertChild(std::make_unique<PaneNode>("B"), 1.0f, 1);
-		outer->insertChild(std::move(inner), 1.0f, 0);
-		outer->insertChild(std::make_unique<PaneNode>("C"), 1.0f, 1);
+		inner->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		inner->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
+		outer->insertChild(std::move(inner), 1, true, 0);
+		outer->insertChild(std::make_unique<PaneNode>("C"), 1, true, 1);
 		root.setChild(std::move(outer));
 
 		Ops::cleanup(root);
@@ -1013,9 +1013,9 @@ namespace TestCleanup
 		auto split1 = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
 		auto split2 = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
 		auto split3 = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-		split3->insertChild(std::make_unique<PaneNode>("A"), 1.0f, 0);
-		split2->insertChild(std::move(split3), 1.0f, 0);
-		split1->insertChild(std::move(split2), 1.0f, 0);
+		split3->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split2->insertChild(std::move(split3), 1, true, 0);
+		split1->insertChild(std::move(split2), 1, true, 0);
 		root.setChild(std::move(split1));
 
 		Ops::cleanup(root);
