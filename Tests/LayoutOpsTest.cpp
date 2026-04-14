@@ -384,27 +384,61 @@ namespace TestRemovePane
 
 
 
-void testMovePaneToTab()
+namespace TestMovePaneToTab
 {
-	RootNode root;
-	auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
-	auto leftTab = std::make_unique<TabNode>();
-	leftTab->insertPane(std::make_unique<PaneNode>("A"), 0);
-	auto rightTab = std::make_unique<TabNode>();
-	rightTab->insertPane(std::make_unique<PaneNode>("B"), 0);
-	TabNode * rightTabPtr = rightTab.get();
-	split->insertChild(std::move(leftTab),  1, true, 0);
-	split->insertChild(std::move(rightTab), 1, true, 1);
-	root.setChild(std::move(split));
+	void splitToTab()
+	{
+		RootNode root;
+		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
+		auto leftTab = std::make_unique<TabNode>();
+		leftTab->insertPane(std::make_unique<PaneNode>("A"), 0);
+		auto rightTab = std::make_unique<TabNode>();
+		rightTab->insertPane(std::make_unique<PaneNode>("B"), 0);
+		TabNode * rightTabPtr = rightTab.get();
+		split->insertChild(std::move(leftTab),  1, true, 0);
+		split->insertChild(std::move(rightTab), 1, true, 1);
+		root.setChild(std::move(split));
 
-	bool isMoved = Ops::movePaneToTab(root, "A", *rightTabPtr, 1);
+		bool isMoved = Ops::movePaneToTab(root, "A", *rightTabPtr, 1);
 
-	CHECK(Ops::validateLayoutTree(root, &std::cout));
-	CHECK(isMoved);
-	CHECK(rightTabPtr->panes().size() == 2);
-	CHECK(rightTabPtr->panes()[0]->paneId() == "B");
-	CHECK(rightTabPtr->panes()[1]->paneId() == "A");
-}
+		CHECK(Ops::validateLayoutTree(root, &std::cout));
+		CHECK(isMoved);
+		CHECK(rightTabPtr->panes().size() == 2);
+		CHECK(rightTabPtr->panes()[0]->paneId() == "B");
+		CHECK(rightTabPtr->panes()[1]->paneId() == "A");
+	}
+
+
+
+
+	void crossRoot()
+	{
+		RootNode root, dstRoot;
+		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
+		split->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
+		root.setChild(std::move(split));
+		auto tab = std::make_unique<TabNode>();
+		tab->insertPane(std::make_unique<PaneNode>("C"), 0);
+		tab->insertPane(std::make_unique<PaneNode>("D"), 1);
+		dstRoot.setChild(std::move(tab));
+
+		bool isMoved = Ops::movePaneToTab(root, "A", dstRoot, *(dstRoot.child()->asTabNode()), 1);
+
+		CHECK(Ops::validateLayoutTree(root, &std::cout));
+		CHECK(Ops::validateLayoutTree(dstRoot, &std::cout));
+		CHECK(isMoved);
+		CHECK(root.child()->type() == NodeType::Pane);
+		CHECK(root.child()->asPaneNode()->paneId() == "B");
+		CHECK(dstRoot.child()->type() == NodeType::Tab);
+		auto rootTab = dstRoot.child()->asTabNode();
+		CHECK(rootTab->panes().size() == 3);
+		CHECK(rootTab->pane(0)->paneId() == "C");
+		CHECK(rootTab->pane(1)->paneId() == "A");
+		CHECK(rootTab->pane(2)->paneId() == "D");
+	}
+
+}  // namespace TestMovePaneToTab
 
 
 
@@ -637,6 +671,44 @@ namespace TestMovePaneToNodeEdge
 		CHECK(!isMoved);
 	}
 
+
+
+
+
+	void crossRoot()
+	{
+		RootNode root, dstRoot;
+		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
+		split->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
+		root.setChild(std::move(split));
+		auto tab = std::make_unique<TabNode>();
+		tab->insertPane(std::make_unique<PaneNode>("C"), 0);
+		tab->insertPane(std::make_unique<PaneNode>("D"), 1);
+		dstRoot.setChild(std::move(tab));
+
+		bool isMoved = Ops::movePaneToNodeEdge(root, "A", dstRoot, *dstRoot.child(), WxDockUI::DockPosition::Top);
+
+		CHECK(Ops::validateLayoutTree(root, &std::cout));
+		CHECK(Ops::validateLayoutTree(dstRoot, &std::cout));
+		CHECK(isMoved);
+		CHECK(dstRoot.child()->type() == NodeType::Split);
+		auto rootSplit = dstRoot.child()->asSplitNode();
+		CHECK(rootSplit != nullptr);
+		CHECK(rootSplit->orientation() == SplitOrientation::Vertical);
+		CHECK(rootSplit->children().size() == 2);
+		CHECK(rootSplit->child(0)->type() == NodeType::Pane);
+		CHECK(rootSplit->child(0)->asPaneNode()->paneId() == "A");
+		CHECK(rootSplit->child(1)->type() == NodeType::Tab);
+		auto rootTab = rootSplit->child(1)->asTabNode();
+		CHECK(rootTab->panes().size() == 2);
+		CHECK(rootTab->pane(0)->paneId() == "C");
+		CHECK(rootTab->pane(1)->paneId() == "D");
+		CHECK(root.child()->type() == NodeType::Pane);
+		auto rootPane = root.child()->asPaneNode();
+		CHECK(rootPane->paneId() == "B");
+	}
+
 } // namespace TestMovePaneToNodeEdge
 
 
@@ -847,10 +919,41 @@ namespace TestMergePanesIntoTab
 		RootNode root;
 		Ops::insertCenterPane(root, std::make_unique<PaneNode>("A"));
 
-		Ops::mergePanesIntoTab(root, "A", "A", 1);
+		bool isMerged = Ops::mergePanesIntoTab(root, "A", "A", 1);
 
 		CHECK(Ops::validateLayoutTree(root, &std::cout));
+		CHECK(!isMerged);
 		CHECK(root.child()->type() == NodeType::Pane);
+	}
+
+
+
+
+	void crossRoot()
+	{
+		RootNode root, dstRoot;
+		auto split = std::make_unique<SplitNode>(SplitOrientation::Horizontal);
+		split->insertChild(std::make_unique<PaneNode>("A"), 1, true, 0);
+		split->insertChild(std::make_unique<PaneNode>("B"), 1, true, 1);
+		root.setChild(std::move(split));
+		auto tab = std::make_unique<TabNode>();
+		tab->insertPane(std::make_unique<PaneNode>("C"), 0);
+		tab->insertPane(std::make_unique<PaneNode>("D"), 1);
+		dstRoot.setChild(std::move(tab));
+
+		bool isMerged = Ops::mergePanesIntoTab(root, "A", dstRoot, "C", 1);
+
+		CHECK(Ops::validateLayoutTree(root, &std::cout));
+		CHECK(Ops::validateLayoutTree(dstRoot, &std::cout));
+		CHECK(isMerged);
+		CHECK(root.child()->type() == NodeType::Pane);
+		CHECK(root.child()->asPaneNode()->paneId() == "B");
+		CHECK(dstRoot.child()->type() == NodeType::Tab);
+		auto rootTab = dstRoot.child()->asTabNode();
+		CHECK(rootTab->panes().size() == 3);
+		CHECK(rootTab->pane(0)->paneId() == "C");
+		CHECK(rootTab->pane(1)->paneId() == "A");
+		CHECK(rootTab->pane(2)->paneId() == "D");
 	}
 
 }  // namespace TestMergePanesIntoTab
@@ -1068,7 +1171,8 @@ int main()
 	TestRemovePane::rootPane();
 	TestRemovePane::notFound();
 
-	testMovePaneToTab();
+	TestMovePaneToTab::splitToTab();
+	TestMovePaneToTab::crossRoot();
 
 	TestMovePaneToNodeEdge::rootChildLeft();
 	TestMovePaneToNodeEdge::rootChildRight();
@@ -1079,6 +1183,7 @@ int main()
 	TestMovePaneToNodeEdge::incompatibleSplitCreatesNewSplit();
 	TestMovePaneToNodeEdge::tabNodeOperatesOnWholeTab();
 	TestMovePaneToNodeEdge::notFound();
+	TestMovePaneToNodeEdge::crossRoot();
 
 	TestWrapPaneInTab::rootChild();
 	TestWrapPaneInTab::splitChild();
@@ -1092,6 +1197,7 @@ int main()
 	TestMergePanesIntoTab::splitCollapsesAfterMove();
 	TestMergePanesIntoTab::missingSourceDoesNothing();
 	TestMergePanesIntoTab::paneOntoItself();
+	TestMergePanesIntoTab::crossRoot();
 
 	TestMergeSameOrientationSplits::noOp();
 	TestMergeSameOrientationSplits::directChild();

@@ -9,16 +9,18 @@ class MainFrame:
 	public wxFrame
 {
 public:
-	MainFrame() :
-		wxFrame(nullptr, wxID_ANY, "wxDockUI Demo", wxDefaultPosition, wxSize(1200, 800))
+	MainFrame(WxDockUI::DockSystem & aDockSystem):
+		wxFrame(nullptr, wxID_ANY, "wxDockUI Demo", wxPoint(0, 0), wxSize(1200, 800)),
+		mDockSystem(aDockSystem)
 	{
 		mDockSystem.manageWindow(*this);
 		createPanes();
 	}
 
+
 private:
 
-	WxDockUI::DockSystem mDockSystem;
+	WxDockUI::DockSystem & mDockSystem;
 
 
 	void createPanes()
@@ -75,14 +77,57 @@ private:
 
 
 
+class SecondaryFrame:
+	public wxFrame
+{
+public:
+	SecondaryFrame(WxDockUI::DockSystem & aDockSystem):
+		wxFrame(nullptr, wxID_ANY, "Secondary frame", wxPoint(1320, 0), wxSize(800, 600)),
+		mDockSystem(aDockSystem)
+	{
+		mDockSystem.manageWindow(*this);
+		createPanes();
+	}
+
+private:
+
+	WxDockUI::DockSystem & mDockSystem;
+
+
+	void createPanes()
+	{
+		auto * secondaryPane = new wxTextCtrl(this, wxID_ANY, "Secondary", wxDefaultPosition, wxDefaultSize, wxTE_MULTILINE);
+
+		mDockSystem.addPane(*this, secondaryPane, "secondary",
+			WxDockUI::PaneInfo()
+				.caption("Secondary")
+				.center()
+		);
+	}
+};
+
+
+
+
+
 class DemoApp:
 	public wxApp
 {
+	/** The dock system shared between the app frames. */
+	WxDockUI::DockSystem mDockSystem;
+
+
 public:
+
 	bool OnInit() override
 	{
-		auto * frame = new MainFrame();
+		auto * frame = new MainFrame(mDockSystem);
 		frame->Show();
+		auto * secondary = new SecondaryFrame(mDockSystem);
+		secondary->Show();
+		auto * third = new wxFrame(nullptr, wxID_ANY, "Third frame", wxPoint(1320, 600), wxSize(800, 600));
+		mDockSystem.manageWindow(*third);
+		third->Show();
 		return true;
 	}
 };
